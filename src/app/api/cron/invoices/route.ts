@@ -17,6 +17,7 @@ import { listClients, redisConfigured, saveClients } from "@/lib/clients";
 import type { Client } from "@/lib/clients";
 import { hostingAutomationConfigured, invoicingConfigured, serverEnv } from "@/lib/env";
 import {
+  CONTACT_EMAIL,
   buildFinalNoticeEmail,
   buildInvoiceEmail,
   buildReminderEmail,
@@ -150,15 +151,17 @@ async function send(client: Client, action: Action, now: Date): Promise<boolean>
         Math.max(PAYMENT_WINDOW_DAYS - elapsed, 0),
       );
     }
-    return buildFinalNoticeEmail(client);
+    return buildFinalNoticeEmail(client, dueDateFor(client) ?? now);
   })();
 
   try {
     await mailer().sendMail({
       from: serverEnv.smtpFrom,
       to: client.email,
+      replyTo: CONTACT_EMAIL,
       subject: message.subject,
       text: message.text,
+      html: message.html,
     });
     return true;
   } catch (error) {

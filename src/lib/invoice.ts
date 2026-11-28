@@ -1,8 +1,9 @@
 import "server-only";
 
-import { PAYMENT_WINDOW_DAYS } from "@/lib/billing";
+import { MS_PER_DAY, PAYMENT_WINDOW_DAYS, periodKey } from "@/lib/billing";
 import type { Client } from "@/lib/clients";
 import { serverEnv } from "@/lib/env";
+import { renderInvoiceHtml } from "@/lib/invoice-html";
 
 /**
  * Invoice, reminder and final-notice emails.
@@ -13,19 +14,61 @@ import { serverEnv } from "@/lib/env";
  * thing that varies between two sends is the client data.
  */
 
+/** Replies to money emails go to the business inbox. */
+export const CONTACT_EMAIL = "info@raymonddevelopers.online";
+
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
   year: "numeric",
 });
 
-function bankBlock(client: Client): string[] {
+const monthFormatter = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** The invoice's own date, month and number all follow from the due date. */
+function invoiceMeta(client: Client, dueDate: Date) {
+  const issued = new Date(dueDate.getTime() - PAYMENT_WINDOW_DAYS * MS_PER_DAY);
+  const id = client.id.replace(/[^a-z0-9]/gi, "").slice(0, 4).toUpperCase();
+  return {
+    issued,
+    // e.g. RD-202612-3F9A: billing month plus a per-client suffix.
+    number: `RD-${periodKey(issued).replace("-", "")}-${id}`,
+  };
+}
+
+function invoiceHtml(
+  client: Client,
+  dueDate: Date,
+  words: { title: string; intro: string; note: string },
+): string {
+  const { issued, number } = invoiceMeta(client, dueDate);
+  return renderInvoiceHtml({
+    ...words,
+    invoiceNumber: number,
+    invoiceDate: dateFormatter.format(issued),
+    dueDate: dateFormatter.format(dueDate),
+    clientName: client.name,
+    clientEmail: client.email,
+    clientWebsite: client.websiteUrl,
+    itemDescription: `Website hosting, ${monthFormatter.format(issued)}${client.websiteUrl ? ` (${client.websiteUrl})` : ""}`,
+    amount: client.amount.toFixed(2),
+    bankAccountName: serverEnv.bankAccountName,
+    bankSortCode: serverEnv.bankSortCode,
+    bankAccountNumber: serverEnv.bankAccountNumber,
+  });
+}
+
+function bankBlock(client: Client, dueDate: Date): string[] {
   return [
     "Bank transfer details:",
     `Account name: ${serverEnv.bankAccountName}`,
     `Sort code: ${serverEnv.bankSortCode}`,
     `Account number: ${serverEnv.bankAccountNumber}`,
-    `Reference: ${client.name}`,
+    `Reference: ${invoiceMeta(client, dueDate).number}`,
   ];
 }
 
@@ -40,7 +83,12 @@ function signOff(): string[] {
 export function buildInvoiceEmail(client: Client, dueDate: Date) {
   const amount = client.amount.toFixed(2);
   return {
-    subject: `Invoice — website hosting — £${amount}${subjectSuffix(client)}`,
+    subject: `Invoice ${invoiceMeta(client, dueDate).number} — website hosting — £${amount}${subjectSuffix(client)}`,
+    html: invoiceHtml(client, dueDate, {
+      title: "Invoice",
+      intro: `Hi ${client.name}, here is your monthly invoice for website hosting.`,
+      note: `Please pay within ${PAYMENT_WINDOW_DAYS} days. If payment hasn't arrived by the due date, hosting will be suspended and the site will go offline. Questions? Just reply to this email.`,
+    }),
     text: [
       `Hi ${client.name},`,
       "",
@@ -49,7 +97,7 @@ export function buildInvoiceEmail(client: Client, dueDate: Date) {
       `Amount due: £${amount}`,
       `Due date: ${dateFormatter.format(dueDate)}`,
       "",
-      ...bankBlock(client),
+      ...bankBlock(client, dueDate),
       "",
       `Please pay within ${PAYMENT_WINDOW_DAYS} days. If payment hasn't arrived by the due date, hosting will be suspended and the site will go offline.`,
       "",
@@ -99,6 +147,11 @@ export function buildReminderEmail(
 
   return {
     subject,
+    html: invoiceHtml(client, dueDate, {
+      title: tier === "urgent" ? "Final reminder" : "Payment reminder",
+      intro: `Hi ${client.name}, ${opening.charAt(0).toLowerCase()}${opening.slice(1)} Days remaining: ${daysLeft}.`,
+      note: `${closingWarning} If you've already paid, ignore this and let us know so we can check it off.`,
+    }),
     text: [
       `Hi ${client.name},`,
       "",
@@ -108,7 +161,7 @@ export function buildReminderEmail(
       `Due date: ${dateFormatter.format(dueDate)}`,
       `Days remaining: ${daysLeft}`,
       "",
-      ...bankBlock(client),
+      ...bankBlock(client, dueDate),
       "",
       closingWarning,
       "",
@@ -118,10 +171,15 @@ export function buildReminderEmail(
   };
 }
 
-export function buildFinalNoticeEmail(client: Client) {
+export function buildFinalNoticeEmail(client: Client, dueDate: Date) {
   const amount = client.amount.toFixed(2);
   return {
     subject: `Final notice — hosting suspended${subjectSuffix(client)}`,
+    html: invoiceHtml(client, dueDate, {
+      title: "Final notice",
+      intro: `Hi ${client.name}, your hosting payment of £${amount} is now ${PAYMENT_WINDOW_DAYS} days overdue, so hosting has been suspended and the site is now offline.`,
+      note: "To restore hosting, pay the outstanding amount and reply to this email, and we'll put the site back online. This is the last automatic email you'll get about this invoice.",
+    }),
     text: [
       `Hi ${client.name},`,
       "",
@@ -129,7 +187,7 @@ export function buildFinalNoticeEmail(client: Client) {
       "",
       `Outstanding: £${amount}`,
       "",
-      ...bankBlock(client),
+      ...bankBlock(client, dueDate),
       "",
       "To restore hosting, pay the outstanding amount and reply to this email — we'll put the site back online.",
       "",

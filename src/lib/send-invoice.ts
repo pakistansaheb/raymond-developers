@@ -3,7 +3,7 @@ import "server-only";
 import { MS_PER_DAY, PAYMENT_WINDOW_DAYS, periodKey } from "@/lib/billing";
 import type { Client } from "@/lib/clients";
 import { serverEnv } from "@/lib/env";
-import { buildInvoiceEmail } from "@/lib/invoice";
+import { CONTACT_EMAIL, buildInvoiceEmail } from "@/lib/invoice";
 import { mailer } from "@/lib/mailer";
 
 /**
@@ -23,8 +23,10 @@ export async function sendInvoiceNow(
   await mailer().sendMail({
     from: serverEnv.smtpFrom,
     to: client.email,
+    replyTo: CONTACT_EMAIL,
     subject: message.subject,
     text: message.text,
+    html: message.html,
   });
 
   return {
