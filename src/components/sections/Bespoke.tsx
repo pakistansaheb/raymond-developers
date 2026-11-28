@@ -23,6 +23,21 @@ const POINTS = [
   },
 ];
 
+const CRM = [
+  {
+    title: "Every enquirer, sorted",
+    body: "Tagged by property type (retail, industrial, office, investment) and by area across Birmingham and the Black Country. Imports straight from a spreadsheet.",
+  },
+  {
+    title: "Matched to new listings",
+    body: "Add a property, or pull it from their website with its brochure, then send it to everyone who asked for something similar in one click.",
+  },
+  {
+    title: "Mailshots that look after themselves",
+    body: "Sent in daily batches to stay inside the email limit, with unsubscribes and bounced addresses kept off future sends.",
+  },
+];
+
 export function Bespoke() {
   return (
     <section id="bespoke" className="px-6 pb-20 md:px-10 md:pb-40">
@@ -49,9 +64,12 @@ export function Bespoke() {
                 </li>
               ))}
             </ul>
-            <p data-reveal className="t-mono mt-10 text-graphite">
-              Private client tool · Ask us for a walkthrough
-            </p>
+            <div data-reveal className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <a href="#contact" className="btn btn-solid">
+                Ask us for a walkthrough
+              </a>
+              <span className="t-mono text-graphite">Private client tool</span>
+            </div>
           </div>
 
           <div data-reveal className="bespoke-shots" aria-label="Mason Young admin screens, blurred to protect client data">
@@ -65,6 +83,36 @@ export function Bespoke() {
               <Image src="/images/work/mason-young-dashboard.png" alt="Mason Young admin dashboard, with client data blurred" fill sizes="(min-width: 1024px) 45vw, 92vw" className="object-cover object-top" />
             </div>
             <p className="bespoke-note t-mono">Client data blurred</p>
+          </div>
+        </div>
+
+        <div className="bespoke-crm mt-16 grid gap-10 border-t border-hairline pt-12 lg:mt-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pt-16">
+          <div data-reveal className="bespoke-pair" aria-label="Mason Young CRM screens, blurred to protect client data">
+            <div className="bespoke-shot bespoke-pair--a">
+              <Image src="/images/work/mason-young-enquirers.png" alt="Enquirer list, with names and contact details blurred" fill sizes="(min-width: 1024px) 40vw, 85vw" className="object-cover object-top" />
+            </div>
+            <div className="bespoke-shot bespoke-pair--b">
+              <Image src="/images/work/mason-young-mailshots.png" alt="Mailshot history, with properties blurred" fill sizes="(min-width: 1024px) 35vw, 75vw" className="object-cover object-top" />
+            </div>
+          </div>
+          <div>
+            <p data-reveal className="t-mono text-graphite">Built-in CRM</p>
+            <h3 data-reveal className="t-display t-d3 mt-4">
+              New property in. The right people emailed.
+            </h3>
+            <p data-reveal className="t-lead mt-5 max-w-xl">
+              The same app holds thousands of enquirers, each tagged by what
+              they want and where. When a property comes in, it finds the
+              people who asked for something like it and emails them.
+            </p>
+            <ul className="mt-8 grid gap-5">
+              {CRM.map((point) => (
+                <li data-reveal key={point.title} className="border-t border-hairline pt-4">
+                  <h4 className="t-ui text-chalk">{point.title}</h4>
+                  <p className="mt-1.5 text-[0.95rem] leading-relaxed text-graphite">{point.body}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </Reveal>

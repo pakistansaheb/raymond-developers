@@ -590,3 +590,23 @@ details[open] > summary .fq-sign {
   right: 0;
   color: var(--color-graphite);
 }
+
+/* Mason Young CRM screens: two overlapping shots */
+.bespoke-pair {
+  position: relative;
+  aspect-ratio: 7 / 5;
+  align-self: center;
+}
+.bespoke-pair--a {
+  width: 88%;
+  top: 0;
+  left: 0;
+}
+.bespoke-pair--b {
+  width: 70%;
+  bottom: 0;
+  right: 0;
+}
+.bespoke-pair:hover .bespoke-pair--b {
+  transform: translate(2%, 2%);
+}
