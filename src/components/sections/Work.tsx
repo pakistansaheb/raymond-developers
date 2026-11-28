@@ -26,15 +26,31 @@ export function Work() {
           <h2 data-reveal className="t-display t-d2">
             Work that ships.
           </h2>
-        <WorkStack className="mt-10 block gap-x-10 md:mt-20 md:grid md:grid-cols-12 md:gap-y-24">
+        <ul className="mt-8 md:hidden">
+          {PROJECTS.map((project) => (
+            <li key={project.slug} className="border-t border-hairline last:border-b">
+              <a
+                href={project.href || "#bespoke"}
+                {...(project.href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="flex items-baseline justify-between gap-4 py-5"
+              >
+                <span>
+                  <span className="t-ui block text-xl text-chalk">{project.name}</span>
+                  <span className="t-mono mt-1 block text-graphite">{project.kind}</span>
+                </span>
+                <span className="t-ui text-xl text-chalk" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <WorkStack className="mt-10 hidden gap-x-10 md:mt-20 md:grid md:grid-cols-12 md:gap-y-24">
           {PROJECTS.map((project) => (
             <div key={project.name} className={`work-card ${project.span}`}>
               <div className="work-card-inner">
                 <a
                   data-reveal
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={project.href || "#bespoke"}
+                  {...(project.href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   className="group block"
                 >
                   <div className="work-shot relative overflow-hidden rounded-xl border border-hairline bg-surface">
@@ -48,7 +64,7 @@ export function Work() {
                   </h3>
                   <p className="t-lead mt-2 max-w-lg">{project.summary}</p>
                   <span className="t-mono mt-3 inline-block text-chalk underline decoration-graphite underline-offset-4 group-hover:decoration-signal md:mt-4">
-                    See the site →
+                    {project.href ? "See the site →" : "Read the case study →"}
                   </span>
                 </a>
               </div>

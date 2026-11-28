@@ -14,9 +14,9 @@ export function Contact() {
         <a
           data-reveal
           href="mailto:info@raymonddevelopers.online"
-          className="t-display t-d3 inline-block self-start break-all py-2 underline decoration-graphite decoration-1 underline-offset-8 transition-colors duration-150 hover:decoration-signal"
+          className="contact-email t-display t-d3 inline-block self-start py-2 underline decoration-graphite decoration-1 underline-offset-8 transition-colors duration-150 hover:decoration-signal"
         >
-          info@raymonddevelopers.online
+          info@<wbr />raymonddevelopers.online
         </a>
       </Reveal>
     </section>

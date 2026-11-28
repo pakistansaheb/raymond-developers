@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Bespoke } from "@/components/sections/Bespoke";
 import { Capabilities } from "@/components/sections/Capabilities";
 import { Contact } from "@/components/sections/Contact";
 import { Faq } from "@/components/sections/Faq";
@@ -15,6 +16,7 @@ export default function HomePage() {
       <main>
         <Hero />
         <Capabilities />
+        <Bespoke />
         <Work />
         <Process />
         <Start />

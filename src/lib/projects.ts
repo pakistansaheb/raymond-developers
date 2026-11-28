@@ -4,6 +4,7 @@ export type Project = {
   name: string;
   slug: string;
   summary: string;
+  /** Public site. Leave empty for private tools, which link to their write-up instead. */
   href: string;
   kind: string;
 };
@@ -23,6 +24,13 @@ export const PROJECTS: Project[] = [
       "Kitchen equipment shop with a stock admin, Facebook import and a sell-to-us form.",
     href: "https://cateringsolutionz.com",
     kind: "Marketplace",
+  },
+  {
+    name: "Mason Young",
+    slug: "mason-young",
+    summary: "Private admin that sends rent demands, tracks payments and watches lease dates.",
+    href: "",
+    kind: "Bespoke software",
   },
   {
     name: "Ayrah Logistics",

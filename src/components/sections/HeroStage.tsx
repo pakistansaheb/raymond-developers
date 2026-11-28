@@ -108,21 +108,20 @@ export function HeroStage() {
           </div>
           <a
             key={current.slug}
-            href={current.href}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={current.href || "#bespoke"}
+            {...(current.href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className="stage-caption-link rise flex items-baseline justify-between gap-6"
           >
             <span className="flex min-w-0 items-baseline gap-4">
               <span className="t-mono shrink-0 text-graphite">
                 {pad(active + 1)} / {pad(PROJECTS.length)}
               </span>
-              <span className="t-ui truncate text-chalk">{current.name}</span>
-              <span className="stage-summary t-lead hidden truncate md:inline">
+              <span className="t-ui shrink-0 text-chalk">{current.name}</span>
+              <span className="stage-summary t-lead hidden truncate lg:inline">
                 {current.summary}
               </span>
             </span>
-            <span className="t-mono shrink-0 text-graphite"><span className="hidden sm:inline">See the site </span>→</span>
+            <span className="t-mono shrink-0 text-graphite"><span className="hidden sm:inline">{current.href ? "See the site " : "Read more "}</span>→</span>
           </a>
         </div>
       </div>
